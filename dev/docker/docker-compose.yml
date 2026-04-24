@@ -1,0 +1,78 @@
+name: nestjs-svelte-version-tracker
+
+# 共通設定（YAML アンカー）
+x-root: &root
+  build:
+    context: ../..
+    dockerfile: dev/docker/Dockerfile
+  volumes:
+    - ../..:/app
+  environment:
+    TZ: Asia/Tokyo
+
+services:
+  # ===================
+  # 開発ツール
+  # ===================
+  prisma-studio:
+    container_name: nestjs-svelte-version-tracker-prisma-studio
+    <<: *root
+    working_dir: /app/apps/server
+    command: pnpm prisma studio --port 5555 --browser none
+    depends_on:
+      - db
+    ports:
+      - "5555:5555"
+
+  # ===================
+  # インフラ
+  # ===================
+  nginx:
+    container_name: nestjs-svelte-version-tracker-nginx
+    image: nginx:alpine
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/ssl:/etc/nginx/ssl:ro
+    ports:
+      - "80:80"
+      - "443:443"
+    depends_on:
+      - nestjs-svelte-version-tracker
+    restart: unless-stopped
+
+  db:
+    container_name: nestjs-svelte-version-tracker-db
+    image: mysql:8.0
+    platform: linux/x86_64
+    volumes:
+      - ./db/my.cnf:/etc/mysql/conf.d/my.cnf
+      - ./db/data:/var/lib/mysql
+    environment:
+      MYSQL_DATABASE: nestjs_svelte_version_tracker
+      MYSQL_USER: admin
+      MYSQL_PASSWORD: password
+      MYSQL_ROOT_PASSWORD: password
+      TZ: Asia/Tokyo
+    ports:
+      - "3307:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ===================
+  # アプリケーション
+  # ===================
+  nestjs-svelte-version-tracker:
+    container_name: nestjs-svelte-version-tracker
+    <<: *root
+    command: pnpm dev
+    tty: true
+    stdin_open: true
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "3444:3444"
+      - "4000:4000"

@@ -1,0 +1,19 @@
+@use 'grabcss/scss/main';
+@use '$styles/reset';
+@use '$styles/common.scss';
+
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap');
+
+html,
+body {
+  height: 100%;
+  font-family: 'Hiragino Sans', 'Noto Sans JP', 'Meiryo', sans-serif;
+}
+
+body {
+  background-color: var(--color-background);
+  color: var(--color-body);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-normal);
+  line-height: var(--line-height-md);
+}

@@ -1,0 +1,42 @@
+@use 'sass:map';
+
+@use 'grabcss/scss/variables' as variables with (
+  $define-colors: (
+    'primary': #e60012,
+    'secondary': #000000,
+    'background': #f5f5f5,
+    'border': #dcdcdc,
+    'body': #000000,
+    'white': #ffffff,
+    'gray': #969696,
+    'attention': #e60012
+  ),
+  $define-font-sizes: (
+    '3xs': 10px,
+    '2xs': 12px,
+    'xs': 14px,
+    'sm': 15px,
+    'md': 16px,
+    'lg': 20px,
+    'xl': 26px
+  ),
+  $define-font-weights: (
+    'normal': 300,
+    'bold': 600
+  ),
+  $define-line-heights: (
+    'md': 1.2
+  ),
+  $define-border-widths: (
+    'none': 0,
+    'default': 1px
+  ),
+  $define-border-radius: (
+    'none': 0,
+    'sm': 5px,
+    'md': 8px,
+    'lg': 10px
+  )
+);
+
+@forward 'grabcss/scss/variables';
